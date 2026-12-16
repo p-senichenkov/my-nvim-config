@@ -56,4 +56,6 @@ vim.opt.shortmess:append('q')
 vim.opt.list = true
 vim.opt.listchars = "tab:<->,trail:␣"
 
+vim.o.winborder = "rounded"
+
 return M

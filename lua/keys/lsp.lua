@@ -1,5 +1,4 @@
 -- [[ LSP keymaps ]] --
-local win_config = require('util.config.float')
 
 local function vsplit()
     local win_nr = vim.api.nvim_open_win(0, false, { split = 'right' })
@@ -34,15 +33,6 @@ function M.set_keymaps(bufnr)
     end
     lspmap('gr', telescope.lsp_references, '[G]oto [R]eferences')
     lspmap('gI', telescope.lsp_implementations, '[G]oto [I]mplementation')
-
-    -- Hover actions
-    -- I have to redefine default binding, as they've deprecated ability to configure these
-    -- options God knows what for
-    lspmap('K', function()
-        vim.lsp.buf.hover {
-            border = win_config.border,
-        }
-    end, 'Hover')
 
     -- Format
     lspmap('<C-k>', vim.lsp.buf.format, 'Format current buffer')
