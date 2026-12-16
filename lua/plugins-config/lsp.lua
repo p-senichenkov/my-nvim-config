@@ -1,4 +1,3 @@
-local win_config = require('util/config/float')
 local diag = vim.diagnostic
 
 vim.api.nvim_create_autocmd('LspAttach', {
@@ -27,7 +26,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
                 vim.diagnostic.open_float(nil, {
                     focusable = false,
                     close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
-                    border = win_config.border,
                     source = 'if_many',
                     prefix = '',
                     scope = 'cursor',
