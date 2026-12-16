@@ -1,5 +1,12 @@
 local diag = vim.diagnostic
 
+local border_colors = {
+    [diag.severity.ERROR] = 'DiagnosticError',
+    [diag.severity.WARN] = 'DiagnosticWarn',
+    [diag.severity.HINT] = 'DiagnosticHint',
+    [diag.severity.INFO] = 'DiagnosticInfo',
+}
+
 vim.api.nvim_create_autocmd('LspAttach', {
     callback = function(args)
         local bufnr = args.buf
@@ -22,39 +29,24 @@ vim.api.nvim_create_autocmd('LspAttach', {
             buffer = bufnr,
 
             callback = function()
-                -- Show diagnostics floating window on cursor hold
-                vim.diagnostic.open_float(nil, {
+                local severity = math.huge
+
+                local _, winid = diag.open_float({
                     focusable = false,
                     close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
-                    source = 'if_many',
-                    prefix = '',
-                    scope = 'cursor',
+                    source = "if_many",
+                    prefix = "",
+                    scope = "cursor",
+
                     format = function(diagnostic)
-                        local border_colors = {
-                            [diag.severity.ERROR] = 'DiagnosticError',
-                            [diag.severity.WARN] = 'DiagnosticWarn',
-                            [diag.severity.HINT] = 'DiagnosticHint',
-                            [diag.severity.INFO] = 'DiagnosticInfo',
-                        }
-
-                        -- Save old highlight
-                        local old_hl = vim.api.nvim_get_hl(0, { name = 'FloatBorder' })
-                        vim.api.nvim_set_hl(0, 'FloatBorder', {
-                            link = border_colors[diagnostic.severity]
-                        })
-
-                        vim.api.nvim_create_autocmd('CursorMoved', {
-                            callback = function()
-                                vim.api.nvim_set_hl(0, 'FloatBorder', old_hl)
-                                -- Execute only once (pcall catches any errors)
-                                pcall(vim.api.nvim_del_autocmd,
-                                    vim.api.nvim_get_autocmds({ event = 'CursorMoved' })[1].id)
-                            end
-                        })
-
+                        severity = math.min(severity, diagnostic.severity)
                         return diagnostic.message
                     end,
                 })
+
+                if winid and border_colors[severity] then
+                    vim.wo[winid].winhighlight = "FloatBorder:" .. border_colors[severity]
+                end
             end,
         })
 
